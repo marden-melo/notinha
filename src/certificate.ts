@@ -82,6 +82,7 @@ export interface TestCertificate {
 interface Issued extends TestCertificate {
   der: Buffer
   privateKey: KeyObject
+  keyId: Buffer
 }
 
 interface Request {
@@ -89,13 +90,16 @@ interface Request {
   use: 'authority' | 'server' | 'client'
   /** Contents of the subject alternative name. */
   names?: Buffer
-  issuer?: { common: string; privateKey: KeyObject }
+  issuer?: { common: string; privateKey: KeyObject; keyId: Buffer }
 }
 
 const YEAR = 365 * 24 * 3_600_000
 
 function issue({ common, use, names, issuer }: Request): Issued {
   const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 })
+  const keyId = createHash('sha1')
+    .update(publicKey.export({ type: 'pkcs1', format: 'der' }))
+    .digest()
   const now = Date.now()
   const authority = use === 'authority'
   // Key usage bits: certificate signing for the authority, signature and encipherment for others.
@@ -103,7 +107,10 @@ function issue({ common, use, names, issuer }: Request): Issued {
   const extensions = [
     extension('2.5.29.19', true, authority ? sequence(TRUE) : sequence()),
     extension('2.5.29.15', true, usage),
+    extension('2.5.29.14', false, octets(keyId)),
   ]
+  // Every test authority has the same name. Without this, OpenSSL may pick the wrong one.
+  if (issuer) extensions.push(extension('2.5.29.35', false, sequence(der(0x80, issuer.keyId))))
   if (!authority) {
     const purpose = use === 'server' ? '1.3.6.1.5.5.7.3.1' : '1.3.6.1.5.5.7.3.2'
     extensions.push(extension('2.5.29.37', false, sequence(oid(purpose))))
@@ -128,6 +135,7 @@ function issue({ common, use, names, issuer }: Request): Issued {
     key: privateKey.export({ type: 'pkcs8', format: 'pem' }).toString(),
     der: encoded,
     privateKey,
+    keyId,
   }
 }
 
@@ -146,7 +154,7 @@ export const TEST_PASSWORD = 'notinha'
 export function createTestKit(cnpj: string = TEST_CNPJ): TestKit {
   const common = 'AC da notinha - TESTE SEM VALIDADE'
   const authority = issue({ common, use: 'authority' })
-  const issuer = { common, privateKey: authority.privateKey }
+  const issuer = { common, privateKey: authority.privateKey, keyId: authority.keyId }
   const server = issue({
     common: 'localhost',
     use: 'server',

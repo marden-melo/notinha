@@ -118,5 +118,9 @@ test('HTTPS asks for a client certificate and never keeps it', async () => {
   assert.equal(await get({ pfx: kit.company.pfx, passphrase: TEST_PASSWORD }), 404)
   assert.equal(await get({ cert: kit.company.certificate, key: kit.company.key }), 404)
   await assert.rejects(get({ ca: kit.authority }))
+  // Two test authorities have the same name, and the right one must be found in any order.
+  const { authority } = secure.certificates!
+  assert.equal(await get({ ca: [kit.authority, authority] }), 401)
+  assert.equal(await get({ ca: [authority, kit.authority] }), 401)
   await secure.close()
 })
