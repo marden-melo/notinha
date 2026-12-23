@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>notinha</title>
+    <meta name="theme-color" content="#cfded3" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/archivo.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/panel.css" />
+  </head>
+  <body>
+    <header class="top">
+      <h1>notinha</h1>
+      <p class="promise">Notas de teste, sem valor fiscal. Nada sai deste computador.</p>
+      <button type="button" class="plain" id="open-connect">Ligar meu sistema</button>
+    </header>
+
+    <main>
+      <section class="next" aria-labelledby="next-title">
+        <h2 id="next-title">O próximo envio</h2>
+        <form id="failure">
+          <fieldset id="options">
+            <legend class="sr">O que acontece com o próximo envio</legend>
+          </fieldset>
+          <div class="tuning" id="tuning" hidden>
+            <label>
+              Quantos envios
+              <select name="times" id="times">
+                <option value="1">só o próximo</option>
+                <option value="2">os próximos 2</option>
+                <option value="3">os próximos 3</option>
+                <option value="sempre">todos</option>
+              </select>
+            </label>
+            <label id="seconds-field">
+              Segundos
+              <input name="seconds" id="seconds" type="number" min="0" max="3600" value="30" />
+            </label>
+          </div>
+        </form>
+        <button type="button" class="issue" id="sample">Emitir nota de exemplo</button>
+      </section>
+
+      <section class="ledger" aria-labelledby="ledger-title">
+        <div class="heads">
+          <h2 id="ledger-title">Vendas</h2>
+          <button type="button" class="plain" id="reset" hidden>Apagar tudo</button>
+        </div>
+        <div class="columns" aria-hidden="true">
+          <span>Na Sefin de mentira</span>
+          <span>No seu sistema</span>
+        </div>
+        <div id="sales" aria-live="polite"></div>
+      </section>
+
+      <section class="calls" aria-labelledby="calls-title">
+        <h2 id="calls-title">Pedidos recebidos</h2>
+        <ol id="calls"></ol>
+      </section>
+    </main>
+
+    <dialog id="note" aria-labelledby="note-title"><div id="note-body"></div></dialog>
+
+    <dialog id="connect" aria-labelledby="connect-title">
+      <div class="sheet guide">
+        <h2 id="connect-title">Ligar meu sistema</h2>
+        <p>Troque o endereço de homologação por este. O caminho depois dele não muda.</p>
+        <dl>
+          <dt>Sefin Nacional</dt>
+          <dd><code data-path="/SefinNacional"></code></dd>
+          <dt>ADN, para contribuintes</dt>
+          <dd><code data-path="/contribuintes"></code></dd>
+        </dl>
+        <p>Se o endereço é fixo na biblioteca que você usa, ligue o Node.js assim:</p>
+        <p><code id="register">node --import notinha/register app.js</code></p>
+        <p>
+          Ainda não tem certificado? <code>npx notinha certificado</code> cria um de teste. O seu
+          sistema assina com ele, e nenhum serviço de verdade o aceita.
+        </p>
+        <form method="dialog"><button class="solid">Entendi</button></form>
+      </div>
+    </dialog>
+
+    <p class="toast" id="toast" role="status"></p>
+    <script type="module" src="/panel.js"></script>
+  </body>
+</html>
