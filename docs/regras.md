@@ -7,6 +7,24 @@ Cada código abaixo existe em uma planilha oficial da NFS-e Nacional, com este m
 - [Esquemas XSD](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/producao-restrita/esquemas-xsd-producao-restrita-20261208.zip), de onde vem a estrutura que o E1235 confere
 - [Nota Técnica 009](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/nt-009-se-cgnfse-v1-02.pdf), que explica o leiaute 1.02
 
+## A data do E0855
+
+O texto da planilha manda declarar IBS e CBS a partir de 01/10/2026, sem exceção. As datas publicadas por serviço são outras, e a notinha segue estas:
+
+| Quem emite                               | A partir de | De onde vem                                                  |
+| ---------------------------------------- | ----------- | ------------------------------------------------------------ |
+| Fora do Simples Nacional                 | 01/10/2026  | Texto do E0855                                               |
+| Simples Nacional e MEI                   | 01/01/2027  | Ato Conjunto 7, para o Simples. Ele não cita o MEI           |
+| Serviços 1.03, 1.05, 1.09 e 16.01, todos | 01/03/2027  | Ato Conjunto 7, art. 1º, inciso III, alíneas b e c, e o § 1º |
+
+Fonte: [Ato Conjunto RFB/CGIBS nº 7, de 11 de novembro de 2026](https://www.cgibs.gov.br/upload/arquivos/202611/13061456-ato-conjunto-7-rfb-cgibs-alteracao-ato-4.pdf), que altera o Ato Conjunto nº 4, de 30 de julho de 2026.
+
+**Não confirmamos o que o validador oficial faz.** Ele pode seguir o texto da planilha e recusar, antes de março de 2027, uma nota desses quatro serviços sem o grupo IBSCBS. Na dúvida, teste na produção restrita. Enviar o grupo antes do prazo evita essa recusa.
+
+O Ato Conjunto também dá outras datas para plataformas digitais e os serviços que elas intermedeiam, bens imateriais, condomínios, aluguéis e outras operações. A DPS sozinha não diz com segurança se é um desses casos, então a notinha não aplica essas datas.
+
+## As regras
+
 Uma regra que não está aqui não é conferida. Os erros de digitação dos textos são do original.
 
 | Código | Texto oficial                                                                                                                                                                                                                                                                                                   | Anexo e aba                                         |
