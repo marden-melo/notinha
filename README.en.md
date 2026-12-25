@@ -79,7 +79,7 @@ The verdict is `ok`, `lost` (issued, and your system does not know), `twice`, `n
 
 It checks the structure of layouts 1.02 and 1.01, the integrity of the signature and the business rules that depend only on the document, including CNPJ with letters. Errors carry the official code and text, plus a plain explanation in Portuguese. [Every rule](docs/regras.md) names the government spreadsheet it came from.
 
-It does not check the ICP-Brasil chain or revocation, or anything that depends on a registry (city agreements, tax rates, company status). It does not calculate IBS and CBS, and it does not produce the PDF. Some answers are assumptions where the documentation is silent: the shape of the event list and the 429, 500 and 503 answers. The [Portuguese README](README.md#onde-ela-é-diferente-do-serviço-real) has the full list. Test on the official environment before going live.
+It does not check the ICP-Brasil chain or revocation, or anything that depends on a registry (city agreements, tax rates, company status). It does not calculate IBS and CBS, and it does not produce the PDF. Some answers are assumptions where the documentation is silent: the shape of the event list, the 429, 500 and 503 answers, and the date from which IBS and CBS are mandatory (E0855) for services 1.03, 1.05, 1.09 and 16.01, which follows the published act and may differ from the official validator. The [Portuguese README](README.md#onde-ela-é-diferente-do-serviço-real) has the full list. Test on the official environment before going live.
 
 ## Safety
 

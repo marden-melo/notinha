@@ -160,6 +160,8 @@ Passar aqui não garante passar lá. Antes de emitir de verdade, faça um teste 
 - O formato da lista em `GET /nfse/{chave}/eventos` e as respostas 429, 500 e 503.
 - As mensagens de nota não encontrada e de chave do endereço diferente da do XML vão sem código, porque não achamos um código oficial.
 
+- A data em que o IBS e a CBS passam a ser obrigatórios (E0855) segue o Ato Conjunto RFB/CGIBS 7/2026 nos serviços 1.03, 1.05, 1.09 e 16.01: março de 2027. Não confirmamos se o validador oficial faz o mesmo. [Veja as datas](https://github.com/marden-melo/notinha/blob/main/docs/regras.md#a-data-do-e0855).
+
 **Também muda:**
 
 - Os erros de evento vêm em uma lista. O Swagger mostra um objeto, mas a open-nfse registrou uma lista no serviço real.
