@@ -152,6 +152,22 @@ test('calculates ISS and what is withheld', () => {
   assert.deepEqual([outside.rate, outside.iss, outside.net], [3, 3000, 97_000])
 })
 
+test('half a cent of tax always rounds up', () => {
+  for (const [amount, rate, iss] of [
+    [25, 2.26, 57],
+    [50, 4.35, 218],
+    [150, 2.01, 302],
+    [1.5, 5, 8],
+    [1000, 3, 3000],
+  ] as const) {
+    const outsideSimples: Change[] = [
+      ['<opSimpNac>3</opSimpNac><regApTribSN>1</regApTribSN>', '<opSimpNac>1</opSimpNac>'],
+    ]
+    const info = find(parseXml(change({ amount }, outsideSimples)), 'infDPS')!
+    assert.equal(totals(info, rate).iss, iss, `${rate}% of ${amount}`)
+  }
+})
+
 test('the issuer can be the customer', () => {
   const xml = change({ customer: { document: '12ABC34501DE35', name: 'X' } }, [
     ['<tpEmit>1', '<tpEmit>2'],
