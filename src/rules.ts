@@ -189,6 +189,12 @@ export const reject = (code: Code, why: string): Rejection => ({
 export const cents = (text: string) => Math.round(Number(text || 0) * 100)
 export const reais = (value: number) => (value / 100).toFixed(2)
 
+/**
+ * A percentage of an amount in cents. The percentages have two decimals, and as whole hundredths the
+ * half cent is exact: 2.26% of R$ 25.00 is 56.5 cents, and 56.49999999999999 with decimals.
+ */
+const percent = (of: number, rate: number) => Math.round((of * Math.round(rate * 100)) / 10_000)
+
 /** Who issues: the provider, the customer or the intermediary, according to tpEmit. */
 export function issuerOf(info: XmlElement): Issuer {
   const who = { '2': 'toma', '3': 'interm' }[read(info, 'tpEmit')] ?? 'prest'
@@ -216,8 +222,7 @@ export interface Totals {
 export function totals(info: XmlElement, defaultRate: number): Totals {
   const values = find(info, 'valores')
   const money = (path: string) => cents(read(values, path))
-  const part = (path: string, of: number) =>
-    Math.round((of * Number(read(values, path) || 0)) / 100)
+  const part = (path: string, of: number) => percent(of, Number(read(values, path) || 0))
   const service = money('vServPrest/vServ')
   const discount = money('vDescCondIncond/vDescIncond')
   const afterDiscount = service - discount
@@ -238,7 +243,7 @@ export function totals(info: XmlElement, defaultRate: number): Totals {
     read(info, 'prest/regTrib/regEspTrib') === '0' &&
     read(values, 'trib/tribMun/tribISSQN') === '1'
   const rate = given ? Number(given) : assumedRate ? defaultRate : undefined
-  const iss = Math.round((base * (rate ?? 0)) / 100)
+  const iss = percent(base, rate ?? 0)
   const issWithheld = /^[23]$/.test(read(values, 'trib/tribMun/tpRetISSQN'))
   const federal =
     money('trib/tribFed/vRetCP') + money('trib/tribFed/vRetIRRF') + money('trib/tribFed/vRetCSLL')
