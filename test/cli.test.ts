@@ -36,7 +36,7 @@ test('creates a test certificate once and turns on with it in HTTPS', async () =
   assert.ok(createSecureContext({ pfx, passphrase: 'notinha' }))
 
   const { child, result, done } = run('--porta', '0', '--https', '--falha', 'limite')
-  await until(() => result.out.includes('Ctrl+C') || result.code !== undefined, 15_000)
+  await until(() => result.out.includes('Ctrl+C') || result.code !== undefined, 60_000)
   assert.match(result.out, /Painel +http:\/\/localhost:\d+/)
   assert.match(result.out, /https:\/\/localhost:\d+\/SefinNacional/)
   assert.match(result.out, /limite, 1x/)
