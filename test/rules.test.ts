@@ -125,6 +125,22 @@ test('the tax reform group is mandatory from October 2026, and from 2027 for Sim
   assert.deepEqual(codesOf({ at: january, ibsCbs: false }, [], laterInJanuary), ['E0855'])
   // What the notinha writes by itself keeps working when the year turns.
   assert.deepEqual(codesOf({ at: january }, [], laterInJanuary), [])
+
+  // Ato Conjunto RFB/CGIBS 7/2026: these have until March 2027, and the ones next to them do not.
+  const [february, laterInFebruary] = on('2027-02-28')
+  const [march, laterInMarch] = on('2027-03-01')
+  for (const service of ['010301', '010501', '010901', '160101']) {
+    const input = { service, ibsCbs: false }
+    for (const changes of [[], outsideSimples]) {
+      const before = codesOf({ ...input, at: february }, changes, laterInFebruary)
+      const after = codesOf({ ...input, at: march }, changes, laterInMarch)
+      assert.deepEqual([before, after], [[], ['E0855']], service)
+    }
+  }
+  for (const service of ['010201', '010401', '010601', '160201']) {
+    const input = { service, ibsCbs: false, at: february }
+    assert.deepEqual(codesOf(input, [], laterInFebruary), ['E0855'], service)
+  }
 })
 
 test('the shape check names the field and says what it expects', () => {
