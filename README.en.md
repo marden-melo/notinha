@@ -50,7 +50,9 @@ npm install -D notinha
 node --import notinha/register app.js
 ```
 
-Calls to the official test environment made with `fetch` or `node:https` go to the notinha, and calls to production are blocked with an error.
+Calls to the official test environment made with `fetch` or `node:https` go to the notinha, and those to production are blocked with an error. The `undici` package used directly (`request`, `fetch`, `stream`, `Agent`, `Pool`, `Client`), `node:http2` and other connections of your own are not diverted: they are blocked for both environments, before they leave.
+
+The block covers addresses that end in `nfse.gov.br`, inside the Node.js process. A connection straight to an IP address, or made by a program in another language that your system starts, is not covered.
 
 No certificate? `npx notinha certificado` creates a worthless one to sign with (password `notinha`). `npx notinha --https` also opens an HTTPS address that asks for a client certificate, like the real service.
 

@@ -56,6 +56,60 @@ test('never lets a call reach production', async () => {
   assert.equal(app.simulator.exchanges.length, before)
 })
 
+test('what opens its own connections never reaches the government', async () => {
+  const { out } = await run(`
+    import { once } from 'node:events'
+    import { connect as http2 } from 'node:http2'
+    import { createRequire } from 'node:module'
+    import { createServer } from 'node:net'
+    import * as undici from 'undici'
+    let left = 0
+    const government = createServer((socket) => {
+      left++
+      socket.on('error', () => undefined).destroy()
+    }).listen(0, '127.0.0.1')
+    await once(government, 'listening')
+    const { port } = government.address()
+    // Every name is this computer, so that nothing leaves it even without the block.
+    const lookup = (name, options, done) =>
+      options.all ? done(null, [{ address: '127.0.0.1', family: 4 }]) : done(null, '127.0.0.1', 4)
+    const connect = { lookup }
+    const common = createRequire('${import.meta.url}')('undici')
+    const path = { path: '/SefinNacional/nfse', method: 'GET' }
+    const calls = {
+      request: (url) => undici.request(url, { dispatcher: new undici.Agent({ connect }) }),
+      fetch: (url) => undici.fetch(url, { dispatcher: new undici.Agent({ connect }) }),
+      stream: (url) => undici.stream(url, { dispatcher: new undici.Agent({ connect }), method: 'GET' }, () => process.stdout),
+      pool: (url) => new undici.Pool(url, { connect }).request(path),
+      client: (url) => new undici.Client(url, { connect }).request(path),
+      http2: (url) => new Promise((resolve, reject) => {
+        const session = http2(url, { lookup }).on('error', () => undefined)
+        session.request({ ':path': '/' }).on('error', reject).on('close', resolve)
+      }),
+      commonjs: (url) => common.request(url, { dispatcher: new common.Agent({ connect }) }),
+    }
+    const told = {}
+    for (const host of ['https://sefin.nfse.gov.br', 'https://ADN.nfse.gov.br', 'http://sefin.nfse.gov.br', 'https://sefin.producaorestrita.nfse.gov.br', 'https://example.test']) {
+      left = 0
+      const blocked = []
+      for (const [name, call] of Object.entries(calls)) {
+        const error = await call(host + ':' + port).then(() => undefined, (reason) => reason.cause ?? reason)
+        if (/barrou uma chamada/.test(error?.message)) blocked.push(name)
+      }
+      told[host] = [blocked.length, left > 0]
+    }
+    console.log(JSON.stringify(told))
+    process.exit()
+  `)
+  assert.deepEqual(JSON.parse(out), {
+    'https://sefin.nfse.gov.br': [7, false],
+    'https://ADN.nfse.gov.br': [7, false],
+    'http://sefin.nfse.gov.br': [7, false],
+    'https://sefin.producaorestrita.nfse.gov.br': [7, false],
+    'https://example.test': [0, true],
+  })
+})
+
 test('refuses to run in production, or pointed at the government', async () => {
   const [production, government] = await Promise.all([
     run('', { NODE_ENV: 'production' }),

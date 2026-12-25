@@ -61,7 +61,11 @@ npm install -D notinha
 node --import notinha/register app.js
 ```
 
-As chamadas feitas com `fetch` ou `node:https` para a produção restrita vão para a notinha. Uma chamada para o endereço de produção é barrada com um erro. O registro se recusa a rodar com `NODE_ENV=production`. Se a notinha estiver em outra porta, informe em `NOTINHA_URL`.
+As chamadas feitas com `fetch` ou `node:https` para a produção restrita vão para a notinha, e as feitas para a produção são barradas com um erro. O pacote `undici` usado direto (`request`, `fetch`, `stream`, `Agent`, `Pool`, `Client`), o `node:http2` e outras conexões próprias não são desviados: são barrados nos dois ambientes, antes de sair.
+
+O bloqueio vale para os endereços terminados em `nfse.gov.br`, dentro do processo do Node.js. Ficam de fora uma conexão feita direto para um endereço IP e as de programas em outra linguagem que o seu sistema abra.
+
+O registro se recusa a rodar com `NODE_ENV=production`. Se a notinha estiver em outra porta, informe em `NOTINHA_URL`.
 
 ### Ainda não tem certificado?
 
