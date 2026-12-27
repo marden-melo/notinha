@@ -106,7 +106,7 @@ test('points at each problem with the official code', () => {
   }
 })
 
-test('the tax reform group is mandatory from October 2026, and from 2027 for Simples', () => {
+test('the tax reform group is mandatory from October 2026, and from March 2027 for Simples', () => {
   const outsideSimples: Change[] = [
     ['<opSimpNac>3</opSimpNac><regApTribSN>1</regApTribSN>', '<opSimpNac>1</opSimpNac>'],
     [
@@ -118,17 +118,20 @@ test('the tax reform group is mandatory from October 2026, and from 2027 for Sim
     [new Date(`${day}T12:00:00-03:00`), new Date(`${day}T13:00:00-03:00`)] as const
   const [september, laterInSeptember] = on('2026-09-30')
   const [october, laterInOctober] = on('2026-10-01')
-  const [january, laterInJanuary] = on('2027-01-01')
+  const [february, laterInFebruary] = on('2027-02-28')
+  const [march, laterInMarch] = on('2027-03-01')
   assert.deepEqual(codesOf({ at: september }, outsideSimples, laterInSeptember), [])
   assert.deepEqual(codesOf({ at: october }, outsideSimples, laterInOctober), ['E0855'])
   assert.deepEqual(codesOf({ at: october }, [], laterInOctober), [])
-  assert.deepEqual(codesOf({ at: january, ibsCbs: false }, [], laterInJanuary), ['E0855'])
-  // What the notinha writes by itself keeps working when the year turns.
-  assert.deepEqual(codesOf({ at: january }, [], laterInJanuary), [])
+  // Ato Conjunto RFB/CGIBS 27/2026: Simples has until March 2027, for every service.
+  assert.deepEqual(codesOf({ at: february, ibsCbs: false }, [], laterInFebruary), [])
+  assert.deepEqual(codesOf({ at: march, ibsCbs: false }, [], laterInMarch), ['E0855'])
+  // Sending it before is allowed, and what the notinha writes by itself works on both days.
+  assert.deepEqual(codesOf({ at: february, ibsCbs: true }, [], laterInFebruary), [])
+  assert.deepEqual(codesOf({ at: february }, [], laterInFebruary), [])
+  assert.deepEqual(codesOf({ at: march }, [], laterInMarch), [])
 
-  // Ato Conjunto RFB/CGIBS 7/2026: these have until March 2027, and the ones next to them do not.
-  const [february, laterInFebruary] = on('2027-02-28')
-  const [march, laterInMarch] = on('2027-03-01')
+  // Ato Conjunto RFB/CGIBS 7/2026: so do these whatever the regime, and not the ones next to them.
   for (const service of ['010301', '010501', '010901', '160101']) {
     const input = { service, ibsCbs: false }
     for (const changes of [[], outsideSimples]) {
@@ -139,7 +142,7 @@ test('the tax reform group is mandatory from October 2026, and from 2027 for Sim
   }
   for (const service of ['010201', '010401', '010601', '160201']) {
     const input = { service, ibsCbs: false, at: february }
-    assert.deepEqual(codesOf(input, [], laterInFebruary), ['E0855'], service)
+    assert.deepEqual(codesOf(input, outsideSimples, laterInFebruary), ['E0855'], service)
   }
 })
 

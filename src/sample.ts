@@ -22,8 +22,8 @@ export interface DpsInput {
   replaces?: string
   at?: Date
   /**
-   * Adds the tax reform group. By default, only from 2027 on, when Simples must send it. It only
-   * works with layout 1.02.
+   * Adds the tax reform group. By default, only from March 2027 on, when Simples must send it.
+   * It only works with layout 1.02.
    */
   ibsCbs?: boolean
   /** PEM key and certificate to sign with. By default, a throwaway pair. */
@@ -54,7 +54,7 @@ export function createDps(input: DpsInput = {}): string {
   } = input
   const latest = layout === '1.02'
   const date = isoInBrazil(at)
-  const ibsCbs = latest && (input.ibsCbs ?? date >= '2027')
+  const ibsCbs = latest && (input.ibsCbs ?? date >= '2027-03')
   // Its presence is mandatory together with IBS and CBS. The code itself is not checked here.
   const nbs = ibsCbs ? tag('cNBS', '115013000') : ''
   const body = [
