@@ -29,7 +29,7 @@ O Ato Conjunto também dá outras datas para plataformas digitais e os serviços
 
 Para ME e EPP com o ISS apurado pelo Simples (`opSimpNac` 3 e `regApTribSN` 1), as regras E0621 e E0625 exigem `pAliq`, de pelo menos 1,80, quando há retenção do ISS, e proíbem o campo quando não há. Elas só valem se o município tem convênio ativo, o que a DPS não diz. Por isso, a notinha emite a nota e mostra um aviso, em vez de recusar.
 
-Lemos essas duas regras em uma [cópia feita por terceiros](https://buscadorncm.com.br/nfse/erros/e0621), e não na planilha oficial.
+As duas estão na aba RN DPS_NFS-e do Anexo I, a mesma planilha das regras abaixo. Elas não valem quando há benefício municipal de isenção ou de alíquota diferenciada; a notinha não mostra o aviso quando a DPS traz qualquer benefício municipal.
 
 ## As regras
 
