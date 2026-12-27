@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { accessKey, completeCnpj, dpsId, isAccessKey, isCnpj, isCpf } from '../src/ids.ts'
 import { createDps, type DpsInput } from '../src/index.ts'
 import { checkShape } from '../src/layout.ts'
-import { checkDps, issuerOf, totals } from '../src/rules.ts'
+import { checkDps, issuerOf, simplesRate, totals } from '../src/rules.ts'
 import { find, parseXml } from '../src/xml.ts'
 
 type Change = [from: string | RegExp, to: string]
@@ -189,4 +189,17 @@ test('the issuer can be the customer', () => {
     ['<tpEmit>1', '<tpEmit>2'],
   ])
   assert.equal(issuerOf(find(parseXml(xml), 'infDPS')!).document, '12ABC34501DE35')
+})
+
+test('warns about the ISS rate of a company in the Simples', () => {
+  const plain = '<tpRetISSQN>1</tpRetISSQN>'
+  const withheld = '<tpRetISSQN>2</tpRetISSQN>'
+  const warning = (...changes: Change[]) =>
+    simplesRate(find(parseXml(change({}, changes)), 'infDPS')!)
+  assert.equal(warning(), undefined)
+  assert.match(warning([plain, `${plain}<pAliq>3.00</pAliq>`])!, /E0625/)
+  assert.match(warning([plain, withheld])!, /E0621/)
+  assert.match(warning([plain, `${withheld}<pAliq>1.00</pAliq>`])!, /1\.80\. Veio 1\.00/)
+  assert.equal(warning([plain, `${withheld}<pAliq>1.80</pAliq>`]), undefined)
+  assert.equal(warning([plain, withheld], ['<regApTribSN>1', '<regApTribSN>2']), undefined)
 })

@@ -9,6 +9,7 @@ import {
   issuerOf,
   MESSAGES,
   reject,
+  simplesRate,
   totals,
   type Code,
   type Rejection,
@@ -324,6 +325,8 @@ export class Simulator extends EventEmitter<{ change: [] }> {
         `A DPS não traz a alíquota do ISS. A notinha usou ${this.taxRate}%; o serviço real usa a que o município cadastrou.`,
       )
     }
+    const rateProblem = simplesRate(info)
+    if (rateProblem) notices.push(rateProblem)
     const series = read(info, 'serie')
     if (Number(series) === 0) {
       notices.push('A série 0 cabe no leiaute, mas a regra oficial fala em 1 a 49999.')

@@ -23,6 +23,12 @@ Fonte: [Ato Conjunto RFB/CGIBS nº 7, de 11 de novembro de 2026](https://www.cgi
 
 O Ato Conjunto também dá outras datas para plataformas digitais e os serviços que elas intermedeiam, bens imateriais, condomínios, aluguéis e outras operações. A DPS sozinha não diz com segurança se é um desses casos, então a notinha não aplica essas datas.
 
+## A alíquota do ISS no Simples Nacional
+
+Para ME e EPP com o ISS apurado pelo Simples (`opSimpNac` 3 e `regApTribSN` 1), as regras E0621 e E0625 exigem `pAliq`, de pelo menos 1,80, quando há retenção do ISS, e proíbem o campo quando não há. Elas só valem se o município tem convênio ativo, o que a DPS não diz. Por isso, a notinha emite a nota e mostra um aviso, em vez de recusar.
+
+Lemos essas duas regras em uma [cópia feita por terceiros](https://buscadorncm.com.br/nfse/erros/e0621), e não na planilha oficial.
+
 ## As regras
 
 Uma regra que não está aqui não é conferida. Os erros de digitação dos textos são do original.

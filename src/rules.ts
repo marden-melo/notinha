@@ -264,6 +264,30 @@ export function totals(info: XmlElement, defaultRate: number): Totals {
   }
 }
 
+/**
+ * The rules E0621 and E0625, about the ISS rate of a company in the Simples Nacional. They also
+ * depend on the agreement between the city and the government, which only the real system knows, so
+ * this is a warning and not a refusal.
+ */
+export function simplesRate(info: XmlElement): string | undefined {
+  const city = find(info, 'valores/trib/tribMun')
+  const regime = find(info, 'prest/regTrib')
+  if (!city || read(regime, 'opSimpNac') !== '3' || read(regime, 'regApTribSN') !== '1') return
+  // Some benefits of the city change the rule.
+  if (read(city, 'tribISSQN') !== '1' || find(city, 'BM')) return
+  const rate = read(city, 'pAliq')
+  const real = 'Se o município tem convênio ativo, o serviço real recusa esta DPS'
+  if (!/^[23]$/.test(read(city, 'tpRetISSQN'))) {
+    return rate ? `${real} (E0625): sem retenção do ISS, tire o campo pAliq.` : undefined
+  }
+  if (!rate) {
+    return `${real} (E0621): com retenção do ISS, informe pAliq. Sem ela, a nota saiu sem o valor retido.`
+  }
+  return Number(rate) < 1.8
+    ? `${real} (E0621): com retenção do ISS, pAliq é de pelo menos 1.80. Veio ${rate}.`
+    : undefined
+}
+
 const WORKS = new Set(
   '070201 070202 070401 070501 070502 070601 070602 070701 070801 071701 071901 141403 141404'.split(
     ' ',

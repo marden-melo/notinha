@@ -65,7 +65,9 @@ As chamadas feitas com `fetch` ou `node:https` para a produção restrita vão p
 
 O bloqueio vale para os endereços terminados em `nfse.gov.br`, dentro do processo do Node.js. Ficam de fora uma conexão feita direto para um endereço IP e as de programas em outra linguagem que o seu sistema abra.
 
-O registro se recusa a rodar com `NODE_ENV=production`. Se a notinha estiver em outra porta, informe em `NOTINHA_URL`.
+Os processos do Node.js que o seu sistema abre também são desviados e bloqueados, a não ser que você troque a variável `NODE_OPTIONS` deles.
+
+O registro se recusa a rodar com `NODE_ENV=production`, também nesses processos. Se a notinha estiver em outra porta, informe em `NOTINHA_URL`.
 
 ### Ainda não tem certificado?
 
