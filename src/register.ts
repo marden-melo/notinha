@@ -24,6 +24,14 @@ const target = new URL(process.env['NOTINHA_URL'] ?? 'http://localhost:4050')
 if (GOVERNMENT.test(target.hostname)) {
   throw new Error('NOTINHA_URL aponta para o governo. Use o endereço da notinha no seu computador.')
 }
+/**
+ * A Node.js process that the app opens gets this too. Without it, `spawn('node', ...)` would call
+ * the real service.
+ */
+const load = `--import ${import.meta.url}`
+const nodeOptions = process.env['NODE_OPTIONS'] ?? ''
+if (!nodeOptions.includes(load)) process.env['NODE_OPTIONS'] = `${nodeOptions} ${load}`.trim()
+
 const explain = (cause: unknown) =>
   new Error(`Não encontrei a notinha em ${target.origin}. Rode "npx notinha" antes.`, { cause })
 

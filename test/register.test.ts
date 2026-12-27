@@ -110,6 +110,18 @@ test('what opens its own connections never reaches the government', async () => 
   })
 })
 
+test('a Node.js process that the app opens is diverted and blocked too', async () => {
+  const child = (url: string) =>
+    `fetch('${url}').then((r) => console.log(r.status), (e) => console.log(e.message))`
+  const { out } = await run(`
+    import { spawnSync } from 'node:child_process'
+    for (const code of ${JSON.stringify([child(TEST_ENVIRONMENT + missing), child(PRODUCTION)])}) {
+      console.log(spawnSync(process.execPath, ['-e', code]).stdout.toString())
+    }
+  `)
+  assert.match(out, /^404\s+A notinha barrou uma chamada/)
+})
+
 test('refuses to run in production, or pointed at the government', async () => {
   const [production, government] = await Promise.all([
     run('', { NODE_ENV: 'production' }),
