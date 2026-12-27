@@ -295,12 +295,12 @@ const WORKS = new Set(
 )
 /** 99.01.01 may carry any of the special groups. */
 const ANY_GROUP = '990101'
-/** From these dates the tax reform fields are mandatory, for most companies and for Simples. */
+/** From this date the tax reform fields are mandatory for most companies. */
 const REFORM = '2026-10-01'
-const REFORM_FOR_SIMPLES = '2027-01-01'
 /**
- * The Ato Conjunto RFB/CGIBS 7/2026 gave the services 1.03, 1.05, 1.09 and 16.01 more time, whatever
- * the regime. The spreadsheet does not have this date: see docs/regras.md.
+ * The Atos Conjuntos RFB/CGIBS 7 and 27/2026 gave more time to Simples, and to the services 1.03,
+ * 1.05, 1.09 and 16.01 whatever the regime. The spreadsheet does not have this date: see
+ * docs/regras.md.
  */
 const REFORM_LATER = '2027-03-01'
 const LATER_SERVICES = /^(0103|0105|0109|1601)/
@@ -475,15 +475,15 @@ export function checkDps(info: XmlElement, context: RuleContext): Rejection[] {
     add('E0850', `A competência é ${competence}: tire o grupo IBSCBS.`)
   }
   const later = LATER_SERVICES.test(service)
-  const since = later ? REFORM_LATER : regime === '1' ? REFORM : REFORM_FOR_SIMPLES
+  const since = later || regime !== '1' ? REFORM_LATER : REFORM
   if (latest && !has('IBSCBS') && competence >= since) {
     add(
       'E0855',
       later
         ? `Inclua o grupo IBSCBS. O prazo maior do serviço ${service} acabou em fevereiro de 2027.`
         : regime === '1'
-          ? 'Inclua o grupo IBSCBS. Só quem é do Simples Nacional está dispensado, até o fim de 2026.'
-          : 'Inclua o grupo IBSCBS. A dispensa do Simples Nacional acabou no fim de 2026.',
+          ? 'Inclua o grupo IBSCBS. Quem é do Simples Nacional está dispensado até fevereiro de 2027.'
+          : 'Inclua o grupo IBSCBS. A dispensa do Simples Nacional acabou em fevereiro de 2027.',
     )
   }
   return found
