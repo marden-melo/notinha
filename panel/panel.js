@@ -24,22 +24,63 @@ const documentText = (text) =>
     ? text.replace(/^(..)(...)(...)(....)(..)$/, '$1.$2.$3/$4-$5')
     : text.replace(/^(...)(...)(...)(..)$/, '$1.$2.$3-$4')
 
+/** The name, what the panel calls it, what happens, what to do about it, and the answer. */
 const CHOICES = [
-  ['', 'Dá tudo certo', 'Emite ou cancela e responde na hora.'],
+  [
+    '',
+    'Dá tudo certo',
+    'A Sefin emite ou cancela e responde na hora.',
+    'O seu sistema guarda a chave que veio na resposta.',
+    '201',
+  ],
   [
     'sem-resposta',
     'A resposta não chega',
     'A Sefin processa, mas a conexão cai antes da resposta.',
+    'O certo é consultar a DPS antes de tentar de novo.',
+    'Caiu',
   ],
-  ['lenta', 'A resposta demora', 'A Sefin processa na hora e só responde depois da espera.'],
-  ['erro-500', 'Erro 500 depois de emitir', 'A Sefin processa e responde que deu erro.'],
-  ['fora-do-ar', 'Serviço fora do ar', 'Responde 503 e não processa nada.'],
-  ['limite', 'Limite de chamadas', 'Responde 429, diz quanto esperar e não processa nada.'],
-  ['duplicada', 'DPS já usada', 'Emite a nota, mas responde que a DPS é repetida (E0014).'],
+  [
+    'lenta',
+    'A resposta demora',
+    'A Sefin processa na hora e só responde depois da espera.',
+    'O certo é esperar, ou consultar a DPS.',
+    'Demora',
+  ],
+  [
+    'erro-500',
+    'Erro 500 depois de emitir',
+    'A Sefin processa e responde que deu erro.',
+    'O certo é consultar a DPS antes de tentar de novo.',
+    '500',
+  ],
+  [
+    'fora-do-ar',
+    'Serviço fora do ar',
+    'A Sefin responde 503 e não processa nada.',
+    'O certo é tentar mais tarde, com a mesma DPS.',
+    '503',
+  ],
+  [
+    'limite',
+    'Limite de chamadas',
+    'A Sefin responde 429, diz quanto esperar e não processa nada.',
+    'O certo é esperar o tempo que veio na resposta.',
+    '429',
+  ],
+  [
+    'duplicada',
+    'DPS já usada',
+    'A Sefin emite a nota, mas responde que a DPS é repetida.',
+    'O certo é consultar a DPS e guardar a chave.',
+    'E0014',
+  ],
   [
     'cancelamento-recusado',
     'Cancelamento recusado',
-    'Vale para o próximo cancelamento: o prazo passou (E0822).',
+    'Vale para o próximo cancelamento: o prazo passou.',
+    'O certo é não marcar a nota como cancelada.',
+    'E0822',
   ],
 ]
 
@@ -51,13 +92,13 @@ const opened = new Set()
 /* The next request */
 
 $('#options').append(
-  ...CHOICES.map(([value, title, text]) =>
+  ...CHOICES.map(([value, title, , , answer]) =>
     h(
       'label',
       { class: 'option' },
       h('input', { type: 'radio', name: 'failure', value }),
       h('strong', null, title),
-      h('span', null, text),
+      h('span', { 'aria-hidden': 'true' }, answer),
     ),
   ),
 )
@@ -72,7 +113,13 @@ form.addEventListener('change', async () => {
 
 function drawFailure({ failure }) {
   const { elements } = form
-  for (const option of elements.failure) option.checked = option.value === (failure?.name ?? '')
+  const chosen = failure?.name ?? ''
+  for (const option of elements.failure) option.checked = option.value === chosen
+  const [, title, text, advice] = CHOICES.find(([value]) => value === chosen)
+  $('#caption-title').textContent = title
+  $('#caption-text').textContent = text
+  $('#caption-advice').textContent = advice
+  if (!playing) drawScene()
   $('#tuning').hidden = !failure
   $('#seconds-field').hidden = !['lenta', 'limite'].includes(failure?.name)
   if (!failure) return
@@ -84,7 +131,113 @@ function drawFailure({ failure }) {
   if (document.activeElement !== elements.seconds) elements.seconds.value = failure.seconds
 }
 
+/* The scene: each request goes to the tax office, and the answer comes back, or does not */
+
+const GO = [49.7, 68.8]
+const BACK = [70.6, 49.7]
+const calm = matchMedia('(prefers-reduced-motion: reduce)')
+let lastSeen
+/** Requests whose answer is still being held by the tax office. */
+const held = new Set()
+let moves = Promise.resolve()
+/** How many movements are still being shown. */
+let playing = 0
+
+function drawScene(name = state.failure?.name ?? '', status) {
+  $('#scene').dataset.failure = name
+  $('#tag-back').textContent =
+    name === 'lenta' && state.failure
+      ? `${state.failure.seconds} s`
+      : status || CHOICES.find(([value]) => value === name)[4]
+}
+
+const isWaiting = ({ status, failure, summary }) =>
+  !status && failure === 'lenta' && !summary.includes('desistiu')
+
+function watchCalls({ exchanges }) {
+  for (const call of exchanges) {
+    if (!held.has(call.id) || isWaiting(call)) continue
+    held.delete(call.id)
+    show(() => playAnswer(call))
+  }
+  const [latest] = exchanges
+  const isNew = latest && lastSeen !== undefined && latest.id > lastSeen
+  lastSeen = latest?.id ?? 0
+  if (!isNew) return
+  if (isWaiting(latest)) held.add(latest.id)
+  show(async () => {
+    await playRequest(latest)
+    if (!isWaiting(latest)) await playAnswer(latest)
+  })
+}
+
+function show(play) {
+  if (calm.matches || document.hidden) return
+  playing++
+  moves = moves
+    .then(play)
+    .catch(() => {})
+    .finally(() => {
+      if (!--playing) drawScene()
+    })
+}
+
+function movePaper(kind) {
+  const paper = $('#paper')
+  paper.className = `paper ${kind}`
+  paper.hidden = false
+  return {
+    to: (frames, duration) =>
+      paper.animate(frames, { duration, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'forwards' })
+        .finished,
+    done() {
+      paper.hidden = true
+      for (const animation of paper.getAnimations()) animation.cancel()
+    },
+  }
+}
+
+const at = (x, top, more) => ({ left: `${x}%`, top: `${top}%`, opacity: 1, ...more })
+
+async function playRequest({ status, failure }) {
+  // The failure was used up by this request, and the scene shows it until the end.
+  drawScene(failure ?? (status >= 400 ? 'recusada' : ''), status)
+  const { to, done } = movePaper('')
+  await to([at(GO[0], 68.2), at(GO[1], 68.2)], 620)
+  await to([at(GO[1], 68.2, { opacity: 0 })], 140)
+  done()
+}
+
+async function playAnswer({ status, failure }) {
+  drawScene(failure ?? (status >= 400 ? 'recusada' : ''), status)
+  const lost = !status
+  const { to, done } = movePaper(status >= 400 ? 'bad' : 'good')
+  const end = lost ? 60 : BACK[1]
+  await to([at(BACK[0], 79.6), at(end, 79.6)], lost ? 420 : 680)
+  const fall = lost ? { transform: 'translate(-50%, 60%) rotate(-38deg)' } : {}
+  await to([at(end, 79.6, { opacity: 0, ...fall })], lost ? 520 : 200)
+  done()
+  await new Promise((resolve) => setTimeout(resolve, 900))
+}
+
 /* Sales */
+
+const MARKS = {
+  good: 'M3.500 8.500 6.700 11.500 12.500 4.800',
+  bad: 'M8 4v4.800M8 11.700v.1',
+  none: 'M4 8h8',
+}
+
+/** A small drawing beside the text, which already says the same. */
+function mark(kind) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+  svg.setAttribute('viewBox', '0 0 16 16')
+  svg.setAttribute('aria-hidden', 'true')
+  const path = document.createElementNS(svg.namespaceURI, 'path')
+  path.setAttribute('d', MARKS[kind])
+  svg.append(path)
+  return svg
+}
 
 function verdict(sale, invoices) {
   const last = invoices.at(-1)
@@ -105,7 +258,7 @@ function verdict(sale, invoices) {
     return [
       [
         'A nota saiu e o seu sistema não sabe. Antes de tentar de novo, ele deve consultar:',
-        h('code', null, `GET /dps/${valid[0].dpsId}`),
+        copyable(`GET /dps/${valid[0].dpsId}`),
       ],
       true,
     ]
@@ -121,6 +274,23 @@ function verdict(sale, invoices) {
     return ['O cancelamento foi recusado. A nota continua valendo.', true]
   }
   return ['Uma nota, e o seu sistema sabe dela.', false]
+}
+
+/** A piece of text that is copied with a click. */
+const copyable = (text) =>
+  h(
+    'button',
+    { type: 'button', class: 'address', onclick: () => copy(text), title: 'Copiar' },
+    h('code', null, text),
+  )
+
+async function copy(text) {
+  try {
+    await navigator.clipboard.writeText(text)
+    toast('Copiado.')
+  } catch {
+    toast('O navegador não deixou copiar. Selecione o texto e copie.')
+  }
 }
 
 function drawPair(invoice) {
@@ -150,7 +320,8 @@ function drawPair(invoice) {
 
 function drawSale(sale, invoices, fresh) {
   const [text, bad] = verdict(sale, invoices)
-  const tries = sale.attempts === 1 ? '1 envio' : `${sale.attempts} envios`
+  const kind = bad ? 'bad' : sale.verdict === 'none' ? 'none' : 'good'
+  const tries = sale.attempts === 1 ? '1\u00a0envio' : `${sale.attempts}\u00a0envios`
   return h(
     'article',
     { class: `sale${fresh ? ' fresh' : ''}` },
@@ -161,20 +332,37 @@ function drawSale(sale, invoices, fresh) {
       h('p', { class: 'amount' }, reais(sale.amount)),
       h('p', { class: 'what' }, `${sale.description || 'Sem descrição'}, ${tries}`),
     ),
-    invoices.length
-      ? invoices.map(drawPair)
-      : h(
-          'div',
-          { class: 'pair' },
-          h('span', { class: 'slip blank' }, 'Nenhuma nota'),
-          h('span', { class: 'slip blank' }, 'Nenhuma nota'),
-        ),
-    h('p', { class: `verdict${bad ? ' bad' : ''}` }, text),
+    h(
+      'div',
+      { class: 'copies' },
+      invoices.length
+        ? invoices.map(drawPair)
+        : h(
+            'div',
+            { class: 'pair' },
+            h('span', { class: 'slip blank' }, 'Nenhuma nota'),
+            h('span', { class: 'slip blank' }, 'Nenhuma nota'),
+          ),
+      h('div', { class: `verdict ${kind}` }, mark(kind), h('p', null, text)),
+    ),
   )
+}
+
+const invoicesOf = ({ keys }, invoices) =>
+  keys.map((key) => invoices.find((invoice) => invoice.key === key)).filter(Boolean)
+
+function summary(sales, invoices) {
+  if (!sales.length) return ''
+  const bad = sales.filter((sale) => verdict(sale, invoicesOf(sale, invoices))[1]).length
+  const total = sales.length === 1 ? '1 venda' : `${sales.length} vendas`
+  if (!bad) return `${total}, nenhuma com problema`
+  return `${total}, ${bad} com problema`
 }
 
 function drawSales({ sales, invoices }) {
   $('#reset').hidden = !sales.length && !state.exchanges.length
+  $('#columns').hidden = !sales.length
+  $('#summary').textContent = summary(sales, invoices)
   if (!sales.length) {
     $('#sales').replaceChildren(
       h(
@@ -183,8 +371,8 @@ function drawSales({ sales, invoices }) {
         h(
           'div',
           { class: 'pair' },
-          h('span', { class: 'slip blank' }, 'A via branca é a nota que ficou na Sefin.'),
-          h('span', { class: 'slip blank' }, 'A via rosa é a nota que o seu sistema conhece.'),
+          h('span', { class: 'slip' }, 'A via branca é a nota que ficou na Sefin.'),
+          h('span', { class: 'slip yours' }, 'A via rosa é a nota que o seu sistema conhece.'),
         ),
         h(
           'p',
@@ -200,8 +388,7 @@ function drawSales({ sales, invoices }) {
   const focused = document.activeElement?.dataset?.key
   $('#sales').replaceChildren(
     ...sales.map((sale) => {
-      const own = sale.keys.map((key) => invoices.find((invoice) => invoice.key === key))
-      return drawSale(sale, own.filter(Boolean), highest > 0 && sale.id > highest)
+      return drawSale(sale, invoicesOf(sale, invoices), highest > 0 && sale.id > highest)
     }),
   )
   highest = Math.max(highest, ...sales.map(({ id }) => id), 1)
@@ -214,15 +401,16 @@ const failureTitle = (name) => CHOICES.find(([value]) => value === name)?.[1]
 
 function drawCall(call) {
   const { id, status, method, path, summary, rejections, notices, failure, at, ms } = call
-  const waiting = !status && failure === 'lenta' && !summary.includes('desistiu')
+  const waiting = isWaiting(call)
   const label = status || (waiting ? 'Espera' : 'Caiu')
+  const kind = waiting ? 'wait' : !status || status >= 400 ? 'bad' : 'good'
   const details = h(
     'details',
     { class: 'call', open: opened.has(id) },
     h(
       'summary',
       null,
-      h('span', { class: `status${!status || status >= 400 ? ' bad' : ''}` }, String(label)),
+      h('span', { class: `status ${kind}` }, String(label)),
       h('span', { class: 'say' }, summary),
       h('time', null, clock.format(new Date(at))),
     ),
@@ -286,7 +474,7 @@ function drawNote(invoice) {
       h('h2', { id: 'note-title', tabindex: '-1', autofocus: true }, 'Nota de serviço de teste'),
       h('p', { class: 'number' }, `Nº ${invoice.number}`),
     ),
-    h('p', { class: 'novalue' }, 'SEM VALOR FISCAL'),
+    h('p', { class: 'novalue' }, 'Sem valor fiscal'),
     h(
       'div',
       { class: 'form' },
@@ -404,16 +592,20 @@ async function cancel(key) {
 
 $('#reset').addEventListener('click', () => {
   highest = 0
+  held.clear()
   return send('/_/reset', {})
 })
 $('#open-connect').addEventListener('click', () => $('#connect').showModal())
-for (const code of document.querySelectorAll('[data-path]')) {
-  code.textContent = location.origin + code.dataset.path
+for (const button of document.querySelectorAll('.address')) {
+  const text = button.dataset.text ?? location.origin + button.dataset.copy
+  button.append(h('code', null, text))
+  button.addEventListener('click', () => copy(text))
 }
 
 const events = new EventSource('/_/events')
 events.addEventListener('message', ({ data }) => {
   state = JSON.parse(data)
+  watchCalls(state)
   drawFailure(state)
   drawSales(state)
   drawCalls(state)

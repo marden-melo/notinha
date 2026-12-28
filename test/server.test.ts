@@ -49,9 +49,10 @@ test('keeps other websites away', async () => {
 })
 
 test('serves the panel and nothing else from the disk', async () => {
-  for (const path of ['/', '/panel.css', '/panel.js', '/icon.svg', '/archivo.woff2']) {
-    assert.equal(await ask(path, {}), 200, path)
-  }
+  const page = await (await fetch(app.url)).text()
+  const used = [...page.matchAll(/(?:href|src)="(\/[^"]+)"/g)].map(([, path = '']) => path)
+  assert.ok(used.length > 5)
+  for (const path of ['/', ...used]) assert.equal(await ask(path, {}), 200, path)
   for (const path of ['/package.json', '/../package.json', '/%2e%2e/package.json', '/%zz']) {
     assert.ok((await ask(path, {})) >= 400, path)
   }

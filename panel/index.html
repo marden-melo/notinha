@@ -4,28 +4,44 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>notinha</title>
-    <meta name="theme-color" content="#cfded3" />
+    <meta name="theme-color" content="#f3f6fa" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-    <link rel="preload" href="/archivo.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/onest.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/unbounded.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/panel.css" />
   </head>
   <body>
     <header class="top">
-      <h1>notinha</h1>
+      <h1><img src="/icon.svg" alt="" width="34" height="34" />notinha</h1>
       <p class="promise">Notas de teste, sem valor fiscal. Nada sai deste computador.</p>
-      <button type="button" class="plain" id="open-connect">Ligar meu sistema</button>
+      <button type="button" class="address" data-copy="/SefinNacional">
+        <span class="sr">Copiar o endereço</span>
+      </button>
+      <button type="button" class="solid" id="open-connect">Ligar meu sistema</button>
     </header>
 
     <main>
-      <section class="next" aria-labelledby="next-title">
-        <h2 id="next-title">O próximo envio</h2>
-        <form id="failure">
-          <fieldset id="options">
-            <legend class="sr">O que acontece com o próximo envio</legend>
-          </fieldset>
+      <form class="stage" id="failure" aria-labelledby="next-title">
+        <div class="scene" id="scene" aria-hidden="true">
+          <img src="/scene.webp" alt="" width="2800" height="1000" />
+          <svg viewBox="0 0 100 35.714" preserveAspectRatio="none">
+            <path class="go" d="M49.1 24.36H69.2" />
+            <path class="go" d="m68.4 23.69.9.67-.9.67" />
+            <path class="back" d="M71.2 28.43H49.1" />
+            <path class="back tip" d="m49.9 27.76-.9.67.9.67" />
+          </svg>
+          <span class="tag" id="tag-go">Envio</span>
+          <span class="tag" id="tag-back"></span>
+          <span class="paper" id="paper" hidden></span>
+        </div>
+
+        <div class="caption">
+          <p class="caption-title" id="caption-title"></p>
+          <p id="caption-text"></p>
+          <p class="advice" id="caption-advice"></p>
           <div class="tuning" id="tuning" hidden>
             <label>
-              Quantos envios
+              Vale para
               <select name="times" id="times">
                 <option value="1">só o próximo</option>
                 <option value="2">os próximos 2</option>
@@ -38,16 +54,25 @@
               <input name="seconds" id="seconds" type="number" min="0" max="3600" value="30" />
             </label>
           </div>
-        </form>
-        <button type="button" class="issue" id="sample">Emitir nota de exemplo</button>
-      </section>
+        </div>
+
+        <section class="picker" aria-labelledby="next-title">
+          <h2 id="next-title">O próximo envio</h2>
+          <fieldset id="options">
+            <legend class="sr">O que acontece com o próximo envio</legend>
+          </fieldset>
+          <button type="button" class="amber" id="sample">Emitir nota de exemplo</button>
+        </section>
+      </form>
 
       <section class="ledger" aria-labelledby="ledger-title">
         <div class="heads">
           <h2 id="ledger-title">Vendas</h2>
+          <p id="summary"></p>
           <button type="button" class="plain" id="reset" hidden>Apagar tudo</button>
         </div>
-        <div class="columns" aria-hidden="true">
+        <div class="columns" id="columns" aria-hidden="true">
+          <span></span>
           <span>Na Sefin de mentira</span>
           <span>No seu sistema</span>
         </div>
@@ -55,7 +80,7 @@
       </section>
 
       <section class="calls" aria-labelledby="calls-title">
-        <h2 id="calls-title">Pedidos recebidos</h2>
+        <div class="heads"><h2 id="calls-title">Pedidos recebidos</h2></div>
         <ol id="calls"></ol>
       </section>
     </main>
@@ -66,18 +91,27 @@
       <div class="sheet guide">
         <h2 id="connect-title">Ligar meu sistema</h2>
         <p>Troque o endereço de homologação por este. O caminho depois dele não muda.</p>
-        <dl>
-          <dt>Sefin Nacional</dt>
-          <dd><code data-path="/SefinNacional"></code></dd>
-          <dt>ADN, para contribuintes</dt>
-          <dd><code data-path="/contribuintes"></code></dd>
-        </dl>
-        <p>Se o endereço é fixo na biblioteca que você usa, ligue o Node.js assim:</p>
-        <p><code id="register">node --import notinha/register app.js</code></p>
+        <h3>Sefin Nacional</h3>
+        <button type="button" class="address" data-copy="/SefinNacional">
+          <span class="sr">Copiar o endereço da Sefin Nacional</span>
+        </button>
+        <h3>ADN, para contribuintes</h3>
+        <button type="button" class="address" data-copy="/contribuintes">
+          <span class="sr">Copiar o endereço do ADN</span>
+        </button>
+        <h3>O endereço é fixo na biblioteca que você usa?</h3>
+        <p>Ligue o Node.js assim:</p>
+        <button type="button" class="address" data-text="node --import notinha/register app.js">
+          <span class="sr">Copiar o comando</span>
+        </button>
+        <h3>Ainda não tem certificado?</h3>
         <p>
-          Ainda não tem certificado? <code>npx notinha certificado</code> cria um de teste. O seu
-          sistema assina com ele, e nenhum serviço de verdade o aceita.
+          Este comando cria um de teste. O seu sistema assina com ele, e nenhum serviço de verdade o
+          aceita.
         </p>
+        <button type="button" class="address" data-text="npx notinha certificado">
+          <span class="sr">Copiar o comando</span>
+        </button>
         <form method="dialog"><button class="solid">Entendi</button></form>
       </div>
     </dialog>

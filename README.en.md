@@ -4,7 +4,7 @@
 
 [Em português](README.md)
 
-![The notinha panel: each sale shows the white copy kept by the fake tax office and the pink copy your system knows about. One sale ended up with two invoices](assets/painel.webp)
+![The notinha panel: at the top, your shop sends an invoice to the fake tax office and the answer is lost on the way. Below, each sale shows the white copy kept by the fake tax office and the pink copy your system knows about. One sale ended up with two invoices](assets/painel.webp)
 
 "Notinha" is how Brazilians casually call a receipt. This one runs locally:
 
@@ -93,4 +93,4 @@ Needs Node.js 22.18 or newer. No dependencies.
 
 ## License
 
-MIT. The panel's font, Archivo, uses the [SIL Open Font License](panel/FONTS-LICENSE.txt). Independent project, not affiliated with any government body.
+MIT. The panel's fonts, Onest and Unbounded, use the [SIL Open Font License](panel/FONTS-LICENSE.txt). Independent project, not affiliated with any government body.

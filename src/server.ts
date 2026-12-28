@@ -21,7 +21,9 @@ const FILES: Record<string, [file: string, type: string]> = {
   '/panel.css': ['panel.css', 'text/css; charset=utf-8'],
   '/panel.js': ['panel.js', 'text/javascript; charset=utf-8'],
   '/icon.svg': ['icon.svg', 'image/svg+xml'],
-  '/archivo.woff2': ['archivo.woff2', 'font/woff2'],
+  '/scene.webp': ['scene.webp', 'image/webp'],
+  '/onest.woff2': ['onest.woff2', 'font/woff2'],
+  '/unbounded.woff2': ['unbounded.woff2', 'font/woff2'],
 }
 /** Always this computer. There is no option to listen anywhere else. */
 const HOST = '127.0.0.1'

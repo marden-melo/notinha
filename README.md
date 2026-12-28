@@ -4,7 +4,7 @@
 
 [In English](https://github.com/marden-melo/notinha/blob/main/README.en.md)
 
-![Painel da notinha: cada venda mostra a via branca, que ficou na Sefin de mentira, e a via rosa, que o seu sistema conhece. Uma venda ficou com duas notas](https://raw.githubusercontent.com/marden-melo/notinha/main/assets/painel.webp)
+![Painel da notinha: no alto, a sua loja envia a nota para a Sefin de mentira, e a resposta cai no caminho. Embaixo, cada venda mostra a via branca, que ficou na Sefin de mentira, e a via rosa, que o seu sistema conhece. Uma venda ficou com duas notas](https://raw.githubusercontent.com/marden-melo/notinha/main/assets/painel.webp)
 
 ```bash
 npx notinha
@@ -20,7 +20,7 @@ Desde 1º de novembro de 2026, as micro e pequenas empresas do Simples Nacional 
 
 ## O que dá errado na vida real, e você testa aqui
 
-Escolha no painel o que acontece com o próximo envio:
+Escolha no painel o que acontece com o próximo envio. A cena no alto mostra o pedido indo, a resposta voltando e onde ela se perde:
 
 | No painel                 | No terminal e no código | O que acontece                             | O que o seu sistema deve fazer          |
 | ------------------------- | ----------------------- | ------------------------------------------ | --------------------------------------- |
@@ -210,6 +210,6 @@ A notinha é grátis e vai continuar assim. Se ela economizou o seu tempo, você
 
 ## Licença
 
-MIT. A fonte do painel, Archivo, usa a [SIL Open Font License](https://github.com/marden-melo/notinha/blob/main/panel/FONTS-LICENSE.txt).
+MIT. As fontes do painel, Onest e Unbounded, usam a [SIL Open Font License](https://github.com/marden-melo/notinha/blob/main/panel/FONTS-LICENSE.txt).
 
 Projeto independente, sem vínculo com a Receita Federal, com o Comitê Gestor da NFS-e nem com nenhuma prefeitura.
