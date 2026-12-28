@@ -49,7 +49,10 @@ jobs:
           node -e "
             import('notinha').then(async ({ start, createDps }) => {
               const notinha = await start({ port: 0 })
-              for (const path of ['/', '/panel.js', '/archivo.woff2']) {
+              const page = await (await fetch(notinha.url)).text()
+              const used = [...page.matchAll(/(?:href|src)=.(\/[^ >]+)[^ >]/g)].map(([, path]) => path)
+              if (used.length < 6) throw new Error('Files of the panel: ' + used)
+              for (const path of used) {
                 const { status } = await fetch(notinha.url + path)
                 if (status !== 200) throw new Error(path + ' ' + status)
               }
