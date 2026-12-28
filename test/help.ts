@@ -1,3 +1,4 @@
+import { setDefaultAutoSelectFamilyAttemptTimeout } from 'node:net'
 import { gunzipSync, gzipSync } from 'node:zlib'
 import {
   createCancellation,
@@ -6,6 +7,9 @@ import {
   type DpsInput,
   type StartOptions,
 } from '../src/index.ts'
+
+// `localhost` has two addresses, and a busy machine needs more than 250 ms to connect to one.
+setDefaultAutoSelectFamilyAttemptTimeout(10_000)
 
 export const packed = (xml: string) => gzipSync(xml).toString('base64')
 export const unpacked = (text: unknown) =>
